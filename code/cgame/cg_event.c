@@ -1634,6 +1634,10 @@ void CG_EntityEvent(centity_t* cent, vec3_t position) {
         case EV_OBITUARY:
             DEBUGNAME("EV_OBITUARY");
             CG_StreamerFrag(es);
+            // A kill ends the damage-number stack, so its total shows now
+            if (es->otherEntityNum2 == cg.snap->ps.clientNum && es->otherEntityNum != es->otherEntityNum2) {
+                CG_DamagePlumKill();
+            }
             CG_Obituary(es);
             break;
 

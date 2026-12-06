@@ -76,6 +76,10 @@ typedef struct {
 
 #define ST_ONLY_CLASSIC 1
 #define ST_ONLY_CUSTOM 2
+// Damage-number rows that only matter for some choices
+#define ST_ONLY_PLUMSTACK 3   // cg_damagePlumStack is not "Every Hit"
+#define ST_ONLY_PLUMCUSTOM 4  // cg_damagePlumColorStyle is "Custom Color"
+#define ST_ONLY_PLUMOUTLINE 5 // cg_damagePlumOutline is above 0
 
 int UI_SettingsCount(void);
 const stCvar_t* UI_SettingsAt(int i);

@@ -316,6 +316,14 @@ vmCvar_t cg_damagePlum;
 vmCvar_t cg_damagePlumColorStyle;
 vmCvar_t cg_damagePlumStack;
 vmCvar_t cg_damagePlumStackTime;
+vmCvar_t cg_damagePlumScale;
+vmCvar_t cg_damagePlumOutline;
+vmCvar_t cg_damagePlumColor;
+vmCvar_t cg_damagePlumOutlineColor;
+vmCvar_t cg_damagePlumStackWeapons;
+vmCvar_t cg_damagePlumPosition;
+vmCvar_t cg_damagePlumMotion;
+vmCvar_t cg_damagePlumPop;
 vmCvar_t cg_deadBodyColor;
 vmCvar_t cg_deadBodyDarken;
 vmCvar_t cg_drawCrosshairTeamHealth;
@@ -753,10 +761,18 @@ static cvarTable_t cvarTable[] = {
     {&cg_crosshairOuterVertical, "cg_crosshairOuterVertical", "0", CVAR_CG_CROSSHAIR_FLAGS, "0", "1"},
     {&cg_crosshairOuterVerticalLength, "cg_crosshairOuterVerticalLength", "3", CVAR_CG_CROSSHAIR_FLAGS, "0", "64"},
     {&cg_damagePlum, "cg_damagePlum", "g mg sg gl rl lg rg pg bfg gh cg ng pl hmg", CVAR_USERSAVE | CVAR_REPLICATE | CVAR_ARCHIVE},
-    {&cg_damagePlumColorStyle, "cg_damagePlumColorStyle", "1", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "1", "3"},
-    {&cg_damagePlumStack, "cg_damagePlumStack", "0", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", "1"},
+    {&cg_damagePlumColorStyle, "cg_damagePlumColorStyle", "1", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "1", "4"},
+    {&cg_damagePlumStack, "cg_damagePlumStack", "0", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", "3"},
     {&cg_damagePlumStackTime, "cg_damagePlumStackTime", "750", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0",
      "2000"},
+    {&cg_damagePlumScale, "cg_damagePlumScale", "1", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0.5", "4"},
+    {&cg_damagePlumOutline, "cg_damagePlumOutline", "0", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", "4"},
+    {&cg_damagePlumColor, "cg_damagePlumColor", "0xFFFFFFFF", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE},
+    {&cg_damagePlumOutlineColor, "cg_damagePlumOutlineColor", "0x000000FF", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE},
+    {&cg_damagePlumStackWeapons, "cg_damagePlumStackWeapons", "g mg sg gl rl lg rg pg bfg gh cg ng pl hmg", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE},
+    {&cg_damagePlumPosition, "cg_damagePlumPosition", "0", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", "1"},
+    {&cg_damagePlumMotion, "cg_damagePlumMotion", "0", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", "3"},
+    {&cg_damagePlumPop, "cg_damagePlumPop", "0", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", "1"},
     {&cg_deadBodyColor, "cg_deadBodyColor", "0x101010FF", CVAR_USERSAVE | CVAR_REPLICATE | CVAR_ARCHIVE},
     {&cg_deadBodyDarken, "cg_deadBodyDarken", "1", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", "1"},
     {&cg_drawCrosshairTeamHealth, "cg_drawCrosshairTeamHealth", "2", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", "2"},
