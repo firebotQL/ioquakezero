@@ -1000,6 +1000,7 @@ typedef struct {
 
     qhandle_t quadShader;
     qhandle_t enemyOutlineShader[8];
+    qhandle_t enemyOutlineSmooth[32]; // IoqlOutlineS0..31 in pak01, 0 when absent
     qhandle_t spawnArmorShader;
     qhandle_t spawnArmor2Shader;
     qhandle_t noPlayerClipShader;
@@ -1779,6 +1780,7 @@ extern vmCvar_t cg_enemyLowerColor;
 extern vmCvar_t cg_enemyUpperColor;
 extern vmCvar_t cg_enemyOutline;
 extern vmCvar_t cg_enemyOutlineColor;
+extern vmCvar_t cg_enemyOutlineEdge;
 extern vmCvar_t cg_followKiller;
 extern vmCvar_t cg_followPowerup;
 extern vmCvar_t cg_impactMarkTime;

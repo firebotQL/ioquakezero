@@ -584,6 +584,63 @@ static void UI_IntToColor(byte* out, int color, int multiplier) {
     out[3] = (byte)(color & 0xff);
 }
 
+// The enemy outline on a menu preview model, the way cgame draws it in a match
+// (CG_AddEnemyOutline): the part again, pushed out by the width in pixels at its distance,
+// only its back faces, with an optional dark rim one pixel further out.
+static void UI_AddPreviewOutline(const refEntity_t* part, const playerInfo_t* pi, const refdef_t* rd) {
+    static const float pixels[] = {0.0f, 1.4f, 2.2f, 3.2f};
+    static qhandle_t shaders[32];
+    static qboolean registered;
+    refEntity_t outline;
+    float perUnit, unitsPerPixel;
+    int level = pi->outlineLevel, pass;
+
+    if (level <= 0 || !part->hModel) {
+        return;
+    }
+    if (level > 3) {
+        level = 3;
+    }
+    if (!registered) {
+        int i;
+
+        registered = qtrue;
+        for (i = 0; i < (int)ARRAY_LEN(shaders); i++) {
+            shaders[i] = trap_R_RegisterShaderNoMip(va("ioqlOutlineS%i", i));
+        }
+    }
+    if (!shaders[0]) {
+        return; // this pak01 has no smooth outline shaders
+    }
+
+    perUnit = rd->height * 0.5f / tan(DEG2RAD(rd->fov_y * 0.5f));
+    unitsPerPixel = VectorLength(part->origin) / perUnit; // the preview's eye is at the origin
+
+    for (pass = pi->outlineEdge ? 0 : 1; pass < 2; pass++) {
+        float want = (pixels[level] + (pass == 0 ? 1.0f : 0.0f)) * unitsPerPixel;
+        float step = 0.25f;
+        int i = 0;
+
+        while (i < (int)ARRAY_LEN(shaders) - 1 && want > step * 1.0724f) { // as CG_EnemyOutlineShader
+            step *= 1.15f;
+            i++;
+        }
+        outline = *part;
+        outline.customShader = shaders[i];
+        outline.customSkin = 0;
+        outline.renderfx |= RF_NOSHADOW;
+        if (pass == 0) {
+            outline.shaderRGBA[0] = outline.shaderRGBA[1] = outline.shaderRGBA[2] = 0;
+        } else {
+            outline.shaderRGBA[0] = (pi->outlineColor >> 24) & 0xff;
+            outline.shaderRGBA[1] = (pi->outlineColor >> 16) & 0xff;
+            outline.shaderRGBA[2] = (pi->outlineColor >> 8) & 0xff;
+        }
+        outline.shaderRGBA[3] = pi->outlineColor & 0xff;
+        trap_R_AddRefEntityToScene(&outline);
+    }
+}
+
 void UI_DrawPlayer(float x, float y, float w, float h, playerInfo_t* pi, int time) {
     refdef_t refdef;
     refEntity_t legs = {0};
@@ -678,6 +735,7 @@ void UI_DrawPlayer(float x, float y, float w, float h, playerInfo_t* pi, int tim
     }
 
     trap_R_AddRefEntityToScene(&legs);
+    UI_AddPreviewOutline(&legs, pi, &refdef);
 
     if (!legs.hModel) {
         return;
@@ -701,6 +759,7 @@ void UI_DrawPlayer(float x, float y, float w, float h, playerInfo_t* pi, int tim
     }
 
     trap_R_AddRefEntityToScene(&torso);
+    UI_AddPreviewOutline(&torso, pi, &refdef);
 
     head.hModel = pi->headModel;
     if (!head.hModel) {
@@ -719,6 +778,7 @@ void UI_DrawPlayer(float x, float y, float w, float h, playerInfo_t* pi, int tim
     }
 
     trap_R_AddRefEntityToScene(&head);
+    UI_AddPreviewOutline(&head, pi, &refdef);
 
     if (pi->currentWeapon != WP_NONE) {
         memset(&gun, 0, sizeof(gun));

@@ -494,6 +494,9 @@ typedef struct {
     int realWeapon;
 
     qboolean customColor;
+    int outlineLevel;          // Cg_enemyOutline on the menu's enemy preview, 0 = none
+    unsigned int outlineColor; // 0xRRGGBBAA
+    qboolean outlineEdge;
     int headColor;
     int torsoColor;
     int legsColor;
