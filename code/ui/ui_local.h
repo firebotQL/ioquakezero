@@ -497,6 +497,10 @@ typedef struct {
     int outlineLevel;          // Cg_enemyOutline on the menu's enemy preview, 0 = none
     unsigned int outlineColor; // 0xRRGGBBAA
     qboolean outlineEdge;
+    qboolean weaponBright;           // the preview's gun as cg_drawBrightWeapons draws it
+    int weaponOutlineLevel;          // cg_brightWeaponsOutline, 0 = none
+    unsigned int weaponOutlineColor; // 0xRRGGBBAA
+    qboolean weaponOutlineEdge;
     int headColor;
     int torsoColor;
     int legsColor;

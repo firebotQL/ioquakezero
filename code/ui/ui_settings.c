@@ -1391,6 +1391,7 @@ static void ST_DrawTeamPreview(int slot, float x, float y, float w, float h) {
     pi->legsColor = ST_ModelTint(lower[slot]);
     // The enemy preview wears the enemy outline as set
     pi->outlineLevel = 0;
+    pi->weaponBright = qfalse;
     if (slot == 1) {
         char col[32];
 
@@ -1398,6 +1399,12 @@ static void ST_DrawTeamPreview(int slot, float x, float y, float w, float h) {
         trap_Cvar_VariableStringBuffer("cg_enemyOutlineColor", col, sizeof(col));
         pi->outlineColor = ST_ParseHexColor(col, 0xFF3030FFu);
         pi->outlineEdge = trap_Cvar_VariableValue("cg_enemyOutlineEdge") != 0.0f;
+        // its gun is bright when enemies' or the map's weapons are, with their outline
+        pi->weaponBright = ((int)trap_Cvar_VariableValue("cg_drawBrightWeapons") & (4 | 8)) != 0;
+        pi->weaponOutlineLevel = (int)trap_Cvar_VariableValue("cg_brightWeaponsOutline");
+        trap_Cvar_VariableStringBuffer("cg_brightWeaponsOutlineColor", col, sizeof(col));
+        pi->weaponOutlineColor = ST_ParseHexColor(col, 0xFFFFFFFFu);
+        pi->weaponOutlineEdge = trap_Cvar_VariableValue("cg_brightWeaponsOutlineEdge") != 0.0f;
     }
 
     SM_DrawPlayerIn(pi, x, y + 14, w, h - 44);

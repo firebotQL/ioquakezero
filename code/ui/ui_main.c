@@ -5947,6 +5947,9 @@ static void UI_RegisterCrosshairCvars(void) {
         {"cg_crosshairOuterVerticalLength", "3"},
         // so the menu can show it before a map is loaded
         {"cg_enemyOutlineEdge", "0"},
+        {"cg_brightWeaponsOutline", "0"},
+        {"cg_brightWeaponsOutlineColor", "0xFFFFFFFF"},
+        {"cg_brightWeaponsOutlineEdge", "0"},
     };
     int i;
 
