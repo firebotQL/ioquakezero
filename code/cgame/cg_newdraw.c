@@ -2532,6 +2532,8 @@ static void CG_DrawDuelHealthArmorBar(rectDef_t *rect, int ownerDraw) {
     float scale, hf, df, af, barW, trailW, armorW, width;
     vec4_t gradient;
     float* healthColor;
+    const char* s;
+    float rectOldX;
 
     second = (ownerDraw >= 193 && ownerDraw <= 282);
     cent = &cg_entities[second ? cgs.clientNum2ndPlayer : cgs.clientNum1stPlayer];
@@ -2603,6 +2605,14 @@ static void CG_DrawDuelHealthArmorBar(rectDef_t *rect, int ownerDraw) {
         }
         armorW = (float)(af * handicapFrac) * width;
         CG_FillRect(rect->x + (second ? 0.0f : width - armorW), rect->y + 10, armorW, 2, armorCyan);
+    }
+
+    if (cg_specDuelHealthArmor.integer == 2) {
+        s = va("%3d / %3d", health, armor);
+        rectOldX = rect->x;
+        rect->x = rectOldX + (width / 2.0f);
+        CG_OwnerDrawText(CG_OwnerDrawAlignX(rect, s, 0.2f, ITEM_ALIGN_CENTER), rect->y + 9, 0.2f, colorWhite, s, 0, 0, ITEM_TEXTSTYLE_SHADOWED);
+        rect->x = rectOldX;
     }
 
     trap_R_SetColor(NULL);
