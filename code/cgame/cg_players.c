@@ -647,6 +647,9 @@ void CG_ResolveHeadSkinName(clientInfo_t* ci, qboolean modelForced, qboolean ski
     }
 }
 
+// set by CG_ResolveModelForClient: the last player it resolved has a forced model or skin
+static qboolean cg_lastModelForced;
+
 static void CG_ResolveModelForClient(clientInfo_t* ci, int clientNum) {
     const char* forcedModel = "";
     const char* forcedSkin = "";
@@ -738,6 +741,7 @@ static void CG_ResolveModelForClient(clientInfo_t* ci, int clientNum) {
         }
         CG_ResolveHeadSkinName(ci, modelForced, skinForced);
     }
+    cg_lastModelForced = modelForced || skinForced;
 }
 
 void CG_UpdateAllModelScales(void) {
@@ -919,6 +923,7 @@ void CG_NewClientInfo(int clientNum) {
         return;
     }
 
+    cg_lastModelForced = qfalse;
     if (CG_BuildClientInfo(clientNum, configstring, &newInfo)) {
         CG_SetEndScoreboardMenu();
     }
@@ -926,7 +931,11 @@ void CG_NewClientInfo(int clientNum) {
     if (!CG_ScanForExistingClientInfo(&newInfo)) {
         lowMemory = trap_MemoryRemaining() < 4000000;
 
-        if (lowMemory || (cg_deferPlayers.integer && !cg.loading)) {
+        // A deferred player borrows another player's model until the scoreboard is shown, so a
+        // forced enemy/team model or skin would show up as someone else's (often your own).
+        // Forced models are shared by everyone they apply to, so loading one now costs a
+        // single load per map; load it straight away.
+        if (lowMemory || (cg_deferPlayers.integer && !cg.loading && !cg_lastModelForced)) {
             CG_SetDeferredClientInfo(clientNum, &newInfo);
             if (lowMemory) {
                 CG_Printf("Memory is low.  Using deferred model.\n");
