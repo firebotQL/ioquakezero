@@ -732,9 +732,16 @@ static int CG_AddInfoBox(infoBox_t* boxes, int n, const char* text) {
 	return n + 1;
 }
 
+// The number is refreshed every FPS_INTERVAL but averaged over the last FPS_WINDOWS
+// intervals (one second). Whole milliseconds measure a quarter second to about 1 part in
+// 250: at caps from about 400 up that is more than the 1 fps that snaps to com_maxfps, so
+// a perfectly steady 480 flickered between 478 and 482. Over a second it stays within 1.
+#define FPS_WINDOWS 4
+
 static const char* CG_FPSText(void) {
 	static int frames, since, shown = -1;
-	int t, elapsed;
+	static int winFrames[FPS_WINDOWS], winMsec[FPS_WINDOWS], winCount, winNext;
+	int t, elapsed, i, sumFrames, sumMsec;
 
 	t = trap_Milliseconds();
 	frames++;
@@ -742,8 +749,22 @@ static const char* CG_FPSText(void) {
 	if (elapsed > FPS_INTERVAL + FPS_STALE) {
 		frames = 0;
 		since = t;
+		winCount = 0;
+		winNext = 0;
 	} else if (elapsed >= FPS_INTERVAL) {
-		shown = (1000 * frames + elapsed / 2) / elapsed;
+		winFrames[winNext] = frames;
+		winMsec[winNext] = elapsed;
+		winNext = (winNext + 1) % FPS_WINDOWS;
+		if (winCount < FPS_WINDOWS) {
+			winCount++;
+		}
+		sumFrames = 0;
+		sumMsec = 0;
+		for (i = 0; i < winCount; i++) {
+			sumFrames += winFrames[i];
+			sumMsec += winMsec[i];
+		}
+		shown = (int)(((int64_t)1000 * sumFrames + sumMsec / 2) / sumMsec);
 		if (shown - cg_comMaxfps.integer <= 1 && cg_comMaxfps.integer - shown <= 1) {
 			shown = cg_comMaxfps.integer;
 		}
