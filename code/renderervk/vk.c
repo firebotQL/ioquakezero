@@ -8178,6 +8178,14 @@ static void vk_reflex_sleep( void )
 	if ( maxFps < 30 ) {
 		maxFps = 0;
 	}
+	// With com_preciseFrameTiming the engine already paces capped frames to the
+	// microsecond on a fixed schedule. Handing Reflex the same interval stacks a second
+	// limiter on top: it measures from its own last wake-up, a little after the engine's
+	// schedule, so every frame comes out slightly longer than the cap and the rate sits
+	// and wobbles just under it. One limiter decides; Reflex keeps its just-in-time start.
+	if ( maxFps && ri.Cvar_VariableIntegerValue( "com_preciseFrameTiming" ) ) {
+		maxFps = 0;
+	}
 
 	if ( vk.latencyModeSet != r_lowLatency->integer || vk.latencyMaxFps != maxFps ) {
 		mode.sType = VK_STRUCTURE_TYPE_LATENCY_SLEEP_MODE_INFO_NV;
