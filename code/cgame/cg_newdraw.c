@@ -2536,13 +2536,13 @@ static void CG_DrawDuelHealthArmorBar(rectDef_t *rect, int ownerDraw) {
     float rectOldX;
 
     second = (ownerDraw >= 193 && ownerDraw <= 282);
-    
+
     if (!cg.snap || !cg_specDuelHealthArmor.integer) {
         return;
     }
 
     entNum = second ? cgs.clientNum2ndPlayer : cgs.clientNum1stPlayer;
-    if (entNum < 0 || entNum >= MAX_GENTITIES) {
+    if (entNum < 0 || entNum >= MAX_CLIENTS) {
         return;
     }
 
@@ -2619,7 +2619,7 @@ static void CG_DrawDuelHealthArmorBar(rectDef_t *rect, int ownerDraw) {
     }
 
     if (cg_specDuelHealthArmor.integer == 2) {
-        s = va("%3d / %3d", health, armor);
+        s = va("%d / %d", health, armor);
         rectOldX = rect->x;
         rect->x = rectOldX + (width / 2.0f);
         CG_OwnerDrawText(CG_OwnerDrawAlignX(rect, s, 0.2f, ITEM_ALIGN_CENTER), rect->y + 9, 0.2f, colorWhite, s, 0, 0, ITEM_TEXTSTYLE_SHADOWED);
