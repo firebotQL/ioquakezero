@@ -530,10 +530,13 @@ static int CG_CalcFov(void) {
                 }
             }
         } else {
-            if (f <= 1.0 && cg_zoomScaling.integer) {
+            // The server gets the FOV we're heading to. With zoom scaling and
+            // cg_zoomAnimationTime 0, f is exactly 1 for good, so the old
+            // "f <= 1.0" test kept sending the zoom FOV while unzoomed and
+            // spectators following us saw cg_zoomFov instead of cg_fov.
+            cg.fovTarget = (int)fov_x;
+            if (f < 1.0f && cg_zoomScaling.integer) {
                 fov_x = zoomFov + f * (fov_x - zoomFov);
-            } else {
-                cg.fovTarget = (int)fov_x;
             }
         }
     }
