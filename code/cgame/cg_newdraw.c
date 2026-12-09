@@ -2526,7 +2526,7 @@ static void CG_DrawDuelHealthArmorBar(rectDef_t *rect, int ownerDraw) {
     static vec4_t armorCyan    = {0.0f, 1.0f, 1.0f, 1.0f};
     qboolean second;
     centity_t* cent;
-    int cl, health, armor, maxHealth, damageTime;
+    int cl, entNum, health, armor, maxHealth, damageTime;
     qboolean local, recentHit;
     double handicapFrac;
     float scale, hf, df, af, barW, trailW, armorW, width;
@@ -2536,13 +2536,24 @@ static void CG_DrawDuelHealthArmorBar(rectDef_t *rect, int ownerDraw) {
     float rectOldX;
 
     second = (ownerDraw >= 193 && ownerDraw <= 282);
-    cent = &cg_entities[second ? cgs.clientNum2ndPlayer : cgs.clientNum1stPlayer];
-    cl = cent->currentState.clientNum;
-    local = (cl == cg.snap->ps.clientNum);
-
-    if (!cg_specDuelHealthArmor.integer || !(cent->currentState.eType & 0xb)) {
+    
+    if (!cg.snap || !cg_specDuelHealthArmor.integer) {
         return;
     }
+
+    entNum = second ? cgs.clientNum2ndPlayer : cgs.clientNum1stPlayer;
+    if (entNum < 0 || entNum >= MAX_GENTITIES) {
+        return;
+    }
+
+    cent = &cg_entities[entNum];
+    cl = cent->currentState.clientNum;
+
+    if (!(cent->currentState.eType & 0xb) || cl < 0 || cl >= MAX_CLIENTS) {
+        return;
+    }
+
+    local = (cl == cg.snap->ps.clientNum);
 
     if (local) {
         health = cg.snap->ps.stats[STAT_HEALTH];
