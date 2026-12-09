@@ -1096,6 +1096,9 @@ void CL_FirstSnapshot(void) {
     Com_DPrintf("CL_FirstSnapshot: SUCCESS, transitioning to CA_ACTIVE\n");
     clc.state = CA_ACTIVE;
 
+    // start the view from a clean slate; see CL_MouseEvent
+    cl.mouseDx[0] = cl.mouseDy[0] = 0;
+
     cl.serverTimeDelta = cl.snap.serverTime - cls.realtime;
     cl.oldServerTime = cl.snap.serverTime;
 

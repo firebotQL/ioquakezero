@@ -449,6 +449,14 @@ void CL_MouseEvent(int dx, int dy, int time) {
         VM_Call(uivm, UI_MOUSE_EVENT, dx, dy);
     } else if (Key_GetCatcher() & KEYCATCH_CGAME) {
     } else if (!(Key_GetCatcher() & ~0x10)) {
+        // While a map loads, the main thread is busy but SDL's raw input thread keeps
+        // collecting mouse movement; it all arrives in the first frames after loading,
+        // after the server has already spawned us facing the spawn angles. Applied then,
+        // it turns the view by the whole pile at once (often to the floor or sky), so
+        // the view only follows the mouse once the game is active.
+        if (clc.state != CA_ACTIVE) {
+            return;
+        }
         cl.mouseDx[0] += dx;
         cl.mouseDy[0] += dy;
     }
