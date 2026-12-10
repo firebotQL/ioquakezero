@@ -60,6 +60,11 @@ static int in_eventTime = 0;
 static SDL_Window* SDL_window = NULL;
 static cvar_t* winkey_disable;
 
+#ifdef _WIN32
+static void IN_WinKeyFrame(void);
+static void IN_WinKeyStop(void);
+#endif
+
 #define CTRL(a) ((a) - 'a' + 1)
 
 static keyNum_t IN_TranslateSDLToQ3Key(const SDL_KeyboardEvent* keysym, qboolean down) {
@@ -1164,10 +1169,14 @@ void IN_Frame(void) {
     IN_JoyMove();
     IN_SyncFocus();
 
+#ifdef _WIN32
+    IN_WinKeyFrame();
+#else
     if (winkey_disable->modified) {
         winkey_disable->modified = qfalse;
         SDL_SetWindowKeyboardGrab(SDL_window, winkey_disable->integer != 0);
     }
+#endif
 
     loading = (clc.state != CA_DISCONNECTED && clc.state != CA_ACTIVE);
 
@@ -1322,6 +1331,110 @@ static void IN_HookWindow(qboolean hook) {
         in_sdlWndProc = NULL;
     }
 }
+
+/*
+winkey_disable on Windows: the Windows key does nothing while the game window has focus.
+
+SDL's keyboard grab does this with a low-level hook that also swallows Alt, Ctrl, Tab, Esc
+and Print Screen. Windows then never sees the keyboard-layout shortcut (Alt+Shift, Ctrl+Shift,
+Win+Space) and can be left believing a modifier is still held after the game loses focus.
+That hook also runs on the game's main thread, so every key press on the whole system waits
+for the game whenever it is busy.
+
+This hook swallows the two Windows keys and nothing else, only while the game has focus, and
+it swallows a key-up only if it swallowed that key's key-down. It lives on its own thread, so
+it never waits for the game.
+*/
+static HANDLE in_winKeyThread;
+static HANDLE in_winKeyStop;
+static volatile LONG in_winKeyActive;
+static volatile LONG in_winKeyHeld;
+
+static LRESULT CALLBACK IN_WinKeyHookProc(int code, WPARAM wParam, LPARAM lParam) {
+    static LONG swallowed;
+
+    if (code == HC_ACTION) {
+        const KBDLLHOOKSTRUCT* key = (const KBDLLHOOKSTRUCT*)lParam;
+
+        if (key->vkCode == VK_LWIN || key->vkCode == VK_RWIN) {
+            const LONG bit = key->vkCode == VK_RWIN ? 2 : 1;
+
+            if (wParam == WM_KEYDOWN || wParam == WM_SYSKEYDOWN) {
+                if (in_winKeyActive) {
+                    swallowed |= bit;
+                    InterlockedExchange(&in_winKeyHeld, 1);
+                    return 1;
+                }
+            } else if (swallowed & bit) {
+                swallowed &= ~bit;
+                if (!swallowed) {
+                    InterlockedExchange(&in_winKeyHeld, 0);
+                }
+                return 1;
+            }
+        }
+    }
+    return CallNextHookEx(NULL, code, wParam, lParam);
+}
+
+static DWORD WINAPI IN_WinKeyThread(LPVOID unused) {
+    HHOOK hook = SetWindowsHookExW(WH_KEYBOARD_LL, IN_WinKeyHookProc, GetModuleHandleW(NULL), 0);
+    MSG msg;
+
+    (void)unused;
+    // the hook is called from inside PeekMessage; the wait wakes for it and for the stop event
+    while (MsgWaitForMultipleObjects(1, &in_winKeyStop, FALSE, INFINITE, QS_ALLINPUT) == WAIT_OBJECT_0 + 1) {
+        while (PeekMessageW(&msg, NULL, 0, 0, PM_REMOVE)) {
+        }
+    }
+    if (hook) {
+        UnhookWindowsHookEx(hook);
+    }
+    InterlockedExchange(&in_winKeyHeld, 0);
+    return 0;
+}
+
+static void IN_WinKeyStop(void) {
+    if (!in_winKeyThread) {
+        return;
+    }
+    InterlockedExchange(&in_winKeyActive, 0);
+    SetEvent(in_winKeyStop);
+    WaitForSingleObject(in_winKeyThread, 2000);
+    CloseHandle(in_winKeyThread);
+    CloseHandle(in_winKeyStop);
+    in_winKeyThread = NULL;
+    in_winKeyStop = NULL;
+}
+
+static void IN_WinKeyFrame(void) {
+    static qboolean down;
+    const qboolean want = (winkey_disable->integer != 0) ? qtrue : qfalse;
+    qboolean held;
+
+    if (want && !in_winKeyThread) {
+        in_winKeyStop = CreateEventW(NULL, TRUE, FALSE, NULL);
+        if (in_winKeyStop) {
+            in_winKeyThread = CreateThread(NULL, 0, IN_WinKeyThread, NULL, 0, NULL);
+            if (!in_winKeyThread) {
+                CloseHandle(in_winKeyStop);
+                in_winKeyStop = NULL;
+            }
+        }
+    } else if (!want && in_winKeyThread) {
+        IN_WinKeyStop();
+    }
+
+    InterlockedExchange(&in_winKeyActive,
+                        (want && SDL_window && (SDL_GetWindowFlags(SDL_window) & SDL_WINDOW_INPUT_FOCUS)) ? 1 : 0);
+
+    // the game still gets the key, as it did with the grab, so it stays bindable
+    held = in_winKeyHeld ? qtrue : qfalse;
+    if (held != down) {
+        down = held;
+        Com_QueueEvent(in_eventTime, SE_KEY, K_SUPER, down, 0, NULL);
+    }
+}
 #endif
 
 void IN_FlashWindow(qboolean on) {
@@ -1422,6 +1535,7 @@ void IN_Shutdown(void) {
     SDL_RemoveEventWatch(IN_FocusWatch, NULL);
 #ifdef _WIN32
     IN_HookWindow(qfalse);
+    IN_WinKeyStop();
 #endif
 
     SDL_StopTextInput(SDL_window);
